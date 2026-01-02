@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h3>Assignments for {{ skill.name }}</h3>
+            {% for assignment in assignments %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>{{ assignment.title }}</h5>
+                    <p>{{ assignment.description }}</p>
+                    {% if assignment.file_name %}
+                    <p><a href="{{ url_for('content.download_assignment', assignment_id=assignment._id) }}"
+                            class="btn btn-info">Download {{ assignment.file_name }}</a></p>
+                    {% endif %}
+                    <!-- Role-based View -->
+                    {% if current_user.user_id == assignment.user_id %}
+                    <!-- TEACHER VIEW: See Submissions -->
+                    <hr>
+                    <h6 class="text-info">Student Submissions</h6>
+                    {% if assignment.submissions %}
+                    <ul class="list-group">
+                        {% for sub in assignment.submissions %}
+                        <li class="list-group-item bg-dark border-secondary">
+                            {# Note: We don't have student name easily here unless we join or store it. Using ID for now
+                            #}
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>
+                                    <small class="text-muted">Student ID: {{ sub.user_id }}</small><br>
+                                    {{ sub.content }}
+                                    {% if sub.file_name %}
+                                    <br>
+                                    <a href="{{ url_for('content.download_submission', assignment_id=assignment._id, submission_id=sub.submission_id) }}"
+                                        class="text-decoration-none">
+                                        <span class="badge bg-secondary"><i class="fa-solid fa-download me-1"></i> {{
+                                            sub.file_name }}</span>
+                                    </a>
+                                    {% endif %}
+                                </span>
+                                <span class="text-end">
+                                    {% if sub.grade %}
+                                    <span class="badge bg-success">Grade: {{ sub.grade }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Pending Grading</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <!-- Grading Form -->
+                            <form
+                                action="{{ url_for('content.grade_submission', assignment_id=assignment._id, submission_id=sub.submission_id) }}"
+                                method="POST" class="mt-2">
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="grade" class="form-control"
+                                        placeholder="Grade (e.g. A, 90/100)" value="{{ sub.grade or '' }}" required>
+                                    <input type="text" name="remarks" class="form-control" placeholder="Remarks"
+                                        value="{{ sub.remarks or '' }}">
+                                    <button class="btn btn-outline-success" type="submit">Grade</button>
+                                </div>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted small">No submissions yet.</p>
+                    {% endif %}
+
+                    {% else %}
+                    <!-- LEARNER VIEW: Submit Assignment -->
+                    <hr>
+                    <h6 class="text-success">Submit Your Work</h6>
+
+                    {# Check if already submitted #}
+                    {% set ns = namespace(submitted=false, my_sub=None) %}
+                    {% for sub in assignment.submissions %}
+                    {% if sub.user_id == current_user.user_id %}
+                    {% set ns.submitted = true %}
+                    {% set ns.my_sub = sub %}
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if ns.submitted %}
+                    <div class="alert alert-success mt-2">
+                        <i class="fa-solid fa-check-circle me-1"></i> You have submitted this assignment.
+                        <br>
+                        <strong>Content:</strong> {{ ns.my_sub.content }}
+                        {% if ns.my_sub.grade %}
+                        <div class="mt-2 p-2 bg-success bg-opacity-25 rounded">
+                            <strong>Grade:</strong> {{ ns.my_sub.grade }}<br>
+                            <strong>Remarks:</strong> {{ ns.my_sub.remarks }}
+                        </div>
+                        {% else %}
+                        <br><small class="text-dark fw-bold">Status: Pending Grading</small>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <form method="POST"
+                        action="{{ url_for('content.submit_assignment', assignment_id=assignment._id) }}"
+                        enctype="multipart/form-data">
+                        <textarea name="content" class="form-control mb-2" placeholder="Write your answer here..."
+                            rows="3"></textarea>
+                        <input type="file" name="file" class="form-control mb-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Assignment</button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

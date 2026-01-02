@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h3>Tutorials for {{ skill.name }}</h3>
+            {% for tutorial in tutorials %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>{{ tutorial.title }}</h5>
+                    <p>{{ tutorial.description }}</p>
+                    {% if tutorial.content %}
+                    <p>{{ tutorial.content }}</p>
+                    {% endif %}
+                    {% if tutorial.file_name %}
+                    <p><a href="{{ url_for('content.download_tutorial', tutorial_id=tutorial._id) }}"
+                            class="btn btn-info">Download {{ tutorial.file_name }}</a></p>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

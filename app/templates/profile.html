@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column -->
+    <!-- Left Column -->
+    <div class="col-md-8">
+        <!-- User Info -->
+        <div class="card p-4 mb-4">
+            <h3 class="mb-3 text-white">
+                {% if user.user_id == current_user.user_id %}
+                Welcome, {{ user.display_name }}!
+                {% else %}
+                {{ user.display_name }}'s Profile
+                {% endif %}
+            </h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong class="text-white"><i class="fa-solid fa-envelope me-2 text-info"></i>Email:</strong> {{
+                        user.email }}</p>
+                    <p><strong class="text-white"><i
+                                class="fa-solid fa-location-dot me-2 text-info"></i>Location:</strong> {{ user.location
+                        or 'Not specified' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong class="text-white"><i class="fa-solid fa-quote-left me-2 text-info"></i>Bio:</strong> {{
+                        user.bio or 'No bio yet.' }}</p>
+                </div>
+            </div>
+            {% if user.user_id == current_user.user_id %}
+            <div class="mt-3">
+                <a href="{{ url_for('profile.edit') }}" class="btn btn-outline-light rounded-pill px-4">Edit Profile</a>
+            </div>
+            {% else %}
+            <div class="mt-3">
+                <form action="{{ url_for('booking.request_session', teacher_id=user.user_id) }}" method="POST">
+                    <!-- Check if user has offered skills we can request -->
+                    {% if user.skills_offered %}
+                    <div class="input-group mb-3">
+                        <select name="skill_id" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="">Select a skill to learn</option>
+                            {% for offered in user.skills_offered %}
+                            <option value="{{ offered.skill.skill_id }}">{{ offered.skill.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">Request Session</button>
+                    </div>
+                    {% else %}
+                    <button type="button" class="btn btn-secondary" disabled>No skills available to request</button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+
+
+        <!-- Skills Offered -->
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="m-0 text-white"><i class="fa-solid fa-hand-holding-heart me-2 text-warning"></i>Skills
+                    Offered</h4>
+                {% if user.user_id == current_user.user_id %}
+                <a href="{{ url_for('profile.manage_skills') }}" class="btn btn-sm btn-primary">Manage</a>
+                {% endif %}
+            </div>
+            <ul class="list-group list-group-flush bg-transparent">
+                {% for skill in user.skills_offered %}
+                <li class="list-group-item bg-transparent text-white border-secondary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span><strong class="text-warning">{{ skill.skill.name }}</strong> <small class="text-muted">({{
+                                skill.available_hours }}h/week)</small></span>
+                        <span class="badge bg-primary rounded-pill">{{ skill.proficiency_level }}</span>
+                    </div>
+                </li>
+                {% else %}
+                <li class="list-group-item bg-transparent text-muted">No skills offered yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if user.user_id == current_user.user_id %}
+        <!-- Skills Desired (Only show for owner or matching context, user might not want to show publically) -->
+        <div class="card p-4 mb-4">
+            <h4 class="mb-3 text-white"><i class="fa-solid fa-bullseye me-2 text-danger"></i>Skills Desired</h4>
+            <ul class="list-group list-group-flush bg-transparent">
+                {% for skill in user.skills_desired %}
+                <li class="list-group-item bg-transparent text-white border-secondary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>{{ skill.skill.name }}</span>
+                        {% set priority_map = {1: 'Beginner', 2: 'Intermediate', 3: 'Expert'} %}
+                        <span class="badge bg-secondary">{{ priority_map[skill.priority] }}</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">{{ skill.target_goals }}</small>
+                </li>
+                {% else %}
+                <li class="list-group-item bg-transparent text-muted">No desired skills listed.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-md-4">
+        {% if user.user_id == current_user.user_id %}
+        <div class="card p-4 mb-4 bg-opacity-25 bg-black">
+            <h4 class="mb-3 text-white"><i class="fa-solid fa-coins me-2 text-warning"></i>Balance</h4>
+            <h2 class="text-warning display-4 fw-bold">{{ user.credit_balance or 0 }} <small
+                    class="fs-6 text-muted">Credits</small></h2>
+        </div>
+
+        <div class="card p-4 mt-4">
+            <h4 class="mb-3 text-white">Quick Navigation</h4>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('matching.match') }}" class="btn btn-success"><i
+                        class="fa-solid fa-magnifying-glass me-2"></i>Find Matches</a>
+                <a href="{{ url_for('booking.pending_transactions') }}" class="btn btn-primary"><i
+                        class="fa-solid fa-calendar-days me-2"></i>My Schedule</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

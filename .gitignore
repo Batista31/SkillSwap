@@ -1,0 +1,24 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment Variables
+.env
+
+# Python Bytecode
+__pycache__/
+*.pyc
+
+# IDEs
+.vscode/
+.idea/
+
+# Testing and Temporary Scripts
+check_mongo.py
+verify_demo_data.py
+drop_availability.py
+fix_schema_columns.py
+debug_*.py
+test_*.py
+update_db.py

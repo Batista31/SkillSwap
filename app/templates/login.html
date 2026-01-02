@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h2 class="text-center mb-4">Login</h2>
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert alert-danger">{{ messages[0] }}</div>
+            {% endif %}
+            {% endwith %}
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                </div>
+
+                <hr class="border-secondary my-4">
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('auth.google_login') }}" class="btn btn-light btn-lg">
+                        <i class="fab fa-google text-danger me-2"></i> Sign in with Google
+                    </a>
+                    <button onclick="connectWallet()" type="button" class="btn btn-outline-warning btn-lg text-white">
+                        <i class="fab fa-ethereum me-2"></i> Connect Wallet
+                    </button>
+                </div>
+
+                <script>
+                    async function connectWallet() {
+                        if (typeof window.ethereum !== 'undefined') {
+                            try {
+                                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                                const account = accounts[0];
+                                alert('Wallet Connected: ' + account + '\\n(Backend Integration Pending)');
+                            } catch (error) {
+                                alert('User denied account access');
+                            }
+                        } else {
+                            alert('MetaMask not detected!');
+                        }
+                    }
+                </script>
+            </form>
+            <p class="text-center mt-3">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('matching.match') }}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">My Journeys</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5 fw-bold text-white"><i class="fa-solid fa-scroll me-3 text-warning"></i>My Journeys</h1>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 border border-secondary bg-opacity-10 bg-white text-center">
+                <h3 class="text-warning">{{ pending|length }}</h3>
+                <small class="text-muted">Pending Requests</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 border border-info bg-opacity-10 bg-info text-center">
+                <h3 class="text-info">{{ scheduled|length }}</h3>
+                <small class="text-white">Upcoming Sessions</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 border border-success bg-opacity-10 bg-success text-center">
+                <h3 class="text-success">{{ completed|length }}</h3>
+                <small class="text-white">Completed Journeys</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- tabs for better organization -->
+    <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-4" id="pills-scheduled-tab" data-bs-toggle="pill"
+                data-bs-target="#pills-scheduled" type="button" role="tab">Upcoming</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" id="pills-pending-tab" data-bs-toggle="pill"
+                data-bs-target="#pills-pending" type="button" role="tab">Pending</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" id="pills-history-tab" data-bs-toggle="pill"
+                data-bs-target="#pills-history" type="button" role="tab">History</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+        <!-- Upcoming Sessions -->
+        <div class="tab-pane fade show active" id="pills-scheduled" role="tabpanel">
+            {% if scheduled %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for group in scheduled.values() %}
+                <div class="col">
+                    <div class="card h-100 border-info shadow-lg">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-info text-dark rounded-pill">
+                                    {{ group.sessions|length }} Session{{ 's' if group.sessions|length != 1 else '' }}
+                                </span>
+                                {% set next_session = group.sessions[0] %}
+                                <small class="text-info fw-bold">{{ next_session.scheduled_start.strftime('%b %d')
+                                    }}</small>
+                            </div>
+                            <h4 class="card-title text-white mb-1">{{ group.skill.name }}</h4>
+                            <p class="text-muted small">
+                                <i class="fa-regular fa-clock me-1"></i> {{
+                                next_session.scheduled_start.strftime('%H:%M') }}
+                                ({{ next_session.duration_hours }}h)
+                            </p>
+                            <hr class="border-secondary">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar-circle bg-secondary text-white me-2"
+                                    style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    {{ group.teacher.display_name[0] if group.teacher.user_id != current_user.user_id
+                                    else group.learner.display_name[0] }}
+                                </div>
+                                <div>
+                                    <small class="d-block text-muted">Partner</small>
+                                    <strong>{{ group.teacher.display_name if group.teacher.user_id !=
+                                        current_user.user_id else group.learner.display_name }}</strong>
+                                </div>
+                            </div>
+                            <!-- Link to the LATEST session -->
+                            <a href="{{ url_for('booking.view_transaction', txn_id=next_session.transaction_id) }}"
+                                class="btn btn-primary w-100 rounded-pill">Enter Journey</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-calendar-xmark fa-3x mb-3 opacity-50"></i>
+                <p>No upcoming sessions scheduled.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pending Requests -->
+        <div class="tab-pane fade" id="pills-pending" role="tabpanel">
+            <h4 class="text-white mb-3">Incoming Requests (You Teach)</h4>
+            {% if incoming %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+                {% for group in incoming.values() %}
+                {% set txn = group.sessions[0] %}
+                <div class="col">
+                    <div class="card h-100 border-warning bg-opacity-10">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning mb-2">{{ txn.skill_taught_obj.name }}</h5>
+                            <div class="small text-muted mb-3">
+                                <i class="fa-solid fa-arrow-down text-warning me-1"></i> Request from: <br>
+                                <strong class="text-white">{{ txn.learner.display_name }}</strong>
+                                <div class="mt-1"><i class="fa-solid fa-envelope me-1"></i> {{ txn.learner.email }}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('booking.view_transaction', txn_id=txn.transaction_id) }}"
+                                    class="btn btn-warning flex-grow-1 rounded-pill text-dark fw-bold">Accept & Chat</a>
+                                <form action="{{ url_for('booking.decline_transaction', txn_id=txn.transaction_id) }}"
+                                    method="POST">
+                                    <button type="submit" class="btn btn-outline-danger rounded-pill"
+                                        onclick="return confirm('Decline this request?')">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted border border-secondary rounded-3 mb-5 bg-opacity-10 bg-black">
+                <i class="fa-solid fa-inbox fa-2x mb-2 opacity-50"></i>
+                <p class="m-0">No incoming requests to teach.</p>
+            </div>
+            {% endif %}
+
+            <h4 class="text-white mb-3">Sent Requests (You Learn)</h4>
+            {% if outgoing %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for group in outgoing.values() %}
+                {% set txn = group.sessions[0] %}
+                <div class="col">
+                    <div class="card h-100 border-secondary bg-opacity-10">
+                        <div class="card-body">
+                            <p class="badge bg-secondary mb-2">Pending Partner Approval</p>
+                            <h5 class="card-title text-light mb-2">{{ group.skill.name }}</h5>
+                            <div class="small text-muted mb-3">
+                                <i class="fa-solid fa-arrow-up text-info me-1"></i> Sent to: <br>
+                                <strong class="text-white">{{ group.teacher.display_name }}</strong>
+                                <div class="mt-1"><i class="fa-solid fa-envelope me-1"></i> {{ group.teacher.email }}
+                                </div>
+                            </div>
+                            <a href="{{ url_for('booking.view_transaction', txn_id=txn.transaction_id) }}"
+                                class="btn btn-outline-light w-100 rounded-pill">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted border border-secondary rounded-3 bg-opacity-10 bg-black">
+                <i class="fa-regular fa-paper-plane fa-2x mb-2 opacity-50"></i>
+                <p class="m-0">No stats requests sent.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- History -->
+        <div class="tab-pane fade" id="pills-history" role="tabpanel">
+            {% if completed %}
+            <div class="card border-0">
+                <div class="list-group list-group-flush">
+                    {% for group in completed.values() %}
+                    {% set txn = group.sessions[0] %}
+                    <a href="{{ url_for('booking.view_transaction', txn_id=txn.transaction_id) }}"
+                        class="list-group-item list-group-item-action bg-transparent text-white border-secondary p-3">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 text-white">{{ group.skill.name }}</h6>
+                                <small class="text-muted">with {{ group.learner.display_name if group.teacher.user_id ==
+                                    current_user.user_id else group.teacher.display_name }}</small>
+                                <span class="badge bg-secondary ms-2">{{ group.sessions|length }} Sessions</span>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted d-block">{{ group.latest_timestamp.strftime('%b %d') }}</small>
+                                <span class="badge bg-success rounded-pill mb-2">Completed</span>
+                                <br>
+                                <button class="btn btn-xs btn-outline-info rounded-pill py-0" style="font-size: 0.7rem;"
+                                    onclick="event.preventDefault(); alert('Redirecting to Blockchain Explorer...\n\nCertificate Hash: 0x{{ txn.transaction_id }}...ad4f');">
+                                    <i class="fa-solid fa-certificate"></i> Cert
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-box-open fa-3x mb-3 opacity-50"></i>
+                <p>Archive is empty.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

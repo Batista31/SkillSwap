@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedule - SkillSwap</title>
+</head>
+<body>
+    <h1>Your Schedule</h1>
+    <ul>
+        {% for txn in transactions %}
+            <li>{{ txn.skill_taught }} - {{ txn.status }} - {{ txn.timestamp }}</li>
+        {% endfor %}
+    </ul>
+    <a href="{{ url_for('profile.view') }}">Back</a>
+</body>
+</html>

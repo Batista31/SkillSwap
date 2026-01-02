@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1 class="display-5 fw-bold text-white">
+            <i class="fa-solid fa-crown text-warning me-3"></i>Admin Dashboard
+        </h1>
+        <span class="badge bg-danger px-3 py-2 rounded-pill">Administrator Access</span>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card p-4 border-primary bg-opacity-25 bg-primary shadow-lg">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-primary fw-bold">Total Users</h6>
+                        <h2 class="display-4 fw-bold text-white mb-0">{{ user_count }}</h2>
+                    </div>
+                    <i class="fa-solid fa-users fa-3x text-primary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 border-success bg-opacity-25 bg-success shadow-lg">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-success fw-bold">Total Sessions</h6>
+                        <h2 class="display-4 fw-bold text-white mb-0">{{ txn_count }}</h2>
+                    </div>
+                    <i class="fa-solid fa-handshake fa-3x text-success opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 border-warning bg-opacity-25 bg-warning shadow-lg">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase text-warning fw-bold">Pending Requests</h6>
+                        <h2 class="display-4 fw-bold text-white mb-0">{{ pending_txns }}</h2>
+                    </div>
+                    <i class="fa-regular fa-clock fa-3x text-warning opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="card shadow-lg p-4 border-0 glass-card">
+        <h3 class="text-white mb-4"><i class="fa-solid fa-user-shield me-2"></i>Recent Users</h3>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="text-secondary">User</th>
+                        <th class="text-secondary">Email</th>
+                        <th class="text-secondary">Location</th>
+                        <th class="text-secondary">Role</th>
+                        <th class="text-secondary">Joined</th>
+                        <th class="text-secondary">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle bg-secondary text-white me-2 fs-6 fw-bold"
+                                    style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    {{ u.display_name[0] }}
+                                </div>
+                                <span class="fw-bold">{{ u.display_name }}</span>
+                            </div>
+                        </td>
+                        <td class="text-light">{{ u.email }}</td>
+                        <td class="text-light">{{ u.location or 'N/A' }}</td>
+                        <td>
+                            {% if u.is_admin %}
+                            <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                            <span class="badge bg-info">User</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if not u.is_admin %}
+                            <a href="{{ url_for('admin.promote', user_id=u.user_id) }}"
+                                class="btn btn-sm btn-outline-warning">
+                                <i class="fa-solid fa-arrow-up"></i> Promote
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

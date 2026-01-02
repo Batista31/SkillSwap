@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-4 fw-bold mb-3 text-white">Find Your <span class="text-warning">Mentor</span></h1>
+            <p class="lead text-muted mb-5">Discover experts in any field and start your learning journey today.</p>
+
+            <div class="card p-5 border-primary shadow-lg" style="background: rgba(30, 35, 59, 0.8);">
+                <form method="POST">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <input type="text" name="skill"
+                                class="form-control form-control-lg border-primary text-white bg-dark"
+                                placeholder="Skill (e.g. Python)" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="location"
+                                class="form-control form-control-lg border-primary text-white bg-dark"
+                                placeholder="Location (Optional)">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="level" class="form-select form-select-lg border-primary text-white bg-dark">
+                                <option value="all">Any Level</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="expert">Expert</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i>Search Mentors
+                    </button>
+                </form>
+                <div class="mt-4">
+                    <small class="text-muted">Popular: </small>
+                    <a href="#" class="badge bg-secondary text-decoration-none me-1">Python</a>
+                    <a href="#" class="badge bg-secondary text-decoration-none me-1">Design</a>
+                    <a href="#" class="badge bg-secondary text-decoration-none me-1">Music</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

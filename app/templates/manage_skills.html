@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card p-4">
+            <h3 class="text-center mb-4">Manage Skills</h3>
+            <form method="POST">
+                <h5>Add Offered Skill</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <select name="offered_skill" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="" class="text-white">Select Skill</option>
+                            {% for skill in skills %}
+                            <option value="{{ skill.skill_id }}">{{ skill.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <select name="level" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                </div>
+                <h5>Add Desired Skill</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <select name="desired_skill" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="" class="text-white">Select Skill</option>
+                            {% for skill in skills %}
+                            <option value="{{ skill.skill_id }}">{{ skill.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <select name="desired_level" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="1">Beginner</option>
+                            <option value="2">Intermediate</option>
+                            <option value="3">Expert</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <input type="text" name="goals" class="form-control bg-dark text-white border-secondary"
+                            placeholder="Goals (What do you want to achieve?)">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Skills</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

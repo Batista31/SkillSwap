@@ -1,0 +1,255 @@
+/* Genshin Impact Theme - Layla inspired */
+:root {
+    --genshin-dark: #121528;
+    --genshin-blue-deep: #1e233b;
+    --genshin-blue-mid: #2c3452;
+    --genshin-blue-light: #526392;
+    --genshin-gold: #d4b572;
+    --genshin-gold-hover: #f0d58e;
+    --genshin-white: #ffffff;
+    --genshin-text-muted: #a0aec0;
+    --genshin-glass: rgba(30, 35, 59, 0.7);
+    --genshin-glass-border: rgba(255, 255, 255, 0.1);
+}
+
+body {
+    background-color: var(--genshin-dark);
+    background-image: radial-gradient(circle at 10% 20%, rgba(29, 36, 70, 1) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(82, 99, 146, 0.2) 0%, transparent 20%);
+    color: var(--genshin-white) !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Glassmorphism Cards */
+.card,
+.navbar,
+.modal-content {
+    background: var(--genshin-glass) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--genshin-glass-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+    color: var(--genshin-white) !important;
+}
+
+/* Inputs & Forms */
+.form-control,
+.form-select {
+    background-color: rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid var(--genshin-blue-light) !important;
+    color: var(--genshin-white) !important;
+    border-radius: 12px !important;
+}
+
+.form-control::placeholder {
+    color: var(--genshin-text-muted) !important;
+    opacity: 0.8;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 3px rgba(212, 181, 114, 0.25) !important;
+    border-color: var(--genshin-gold) !important;
+}
+
+/* Links & Text */
+a {
+    color: var(--genshin-gold) !important;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+a:hover {
+    color: var(--genshin-gold-hover) !important;
+    text-shadow: 0 0 8px rgba(212, 181, 114, 0.4);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--genshin-white);
+    font-weight: 600;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--genshin-blue-mid) 0%, var(--genshin-blue-light) 100%) !important;
+    border: 1px solid var(--genshin-blue-light) !important;
+    border-radius: 50px !important;
+    padding: 8px 24px !important;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 15px rgba(82, 99, 146, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #2c5234 0%, #4fac64 100%) !important;
+    border: none !important;
+    border-radius: 50px !important;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: -webkit-linear-gradient(var(--genshin-gold), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--genshin-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--genshin-blue-light);
+    border-radius: 4px;
+}
+
+/* Animations */
+@keyframes starFloat {
+    0% {
+        transform: translateY(0px);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: translateY(-10px);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(0px);
+        opacity: 0.8;
+    }
+}
+
+.star-decoration {
+    animation: starFloat 3s infinite ease-in-out;
+}
+
+/* Dropdown Menu Styling */
+.dropdown-menu {
+    background-color: var(--genshin-blue-deep) !important;
+    border: 1px solid var(--genshin-blue-light) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown-item {
+    color: var(--genshin-white) !important;
+    transition: background-color 0.3s;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--genshin-blue-mid) !important;
+    color: var(--genshin-gold) !important;
+}
+
+/* Card Visibility Fixes */
+.card h1,
+.card h2,
+.card h3,
+.card h4,
+.card h5,
+.card h6 {
+    color: var(--genshin-white) !important;
+}
+
+.card .text-muted {
+    color: #cbd5e0 !important;
+}
+
+/* Global Text Muted Fix */
+.text-muted {
+    color: var(--genshin-text-muted) !important;
+}
+
+/* Breadcrumb Styling */
+.breadcrumb-item a {
+    color: var(--genshin-gold);
+}
+
+.breadcrumb-item.active {
+    color: var(--genshin-blue-light);
+}
+
+.breadcrumb-item+.breadcrumb-item::before {
+    color: var(--genshin-text-muted);
+}
+
+
+/* Specific fix for the alert inside card */
+.alert-light {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    color: #333 !important;
+    /* Dark text for light alert */
+}
+
+.alert-light h5,
+.alert-light strong,
+.alert-light span {
+    color: #333 !important;
+}
+
+/* Bootstrap Text Color Overrides for Dark Mode */
+.text-primary {
+    color: #60a5fa !important;
+}
+
+/* Lighter blue */
+.text-info {
+    color: #38bdf8 !important;
+}
+
+/* Cyan-blue */
+.text-success {
+    color: #4ade80 !important;
+}
+
+/* Bright green */
+.text-warning {
+    color: #fbbf24 !important;
+}
+
+/* Bright amber */
+.text-danger {
+    color: #f87171 !important;
+}
+
+/* Soft red */
+.text-secondary {
+    color: #94a3b8 !important;
+}
+
+/* Blue-grey */
+.text-dark {
+    color: #f8fafc !important;
+}
+
+/* Invert dark text to white */
+
+/* Ensure table text is visible */
+.table {
+    color: var(--genshin-white) !important;
+}
+
+.table thead th {
+    border-bottom: 2px solid var(--genshin-blue-light) !important;
+    color: var(--genshin-gold) !important;
+}
+
+.table td,
+.table th {
+    border-top: 1px solid var(--genshin-glass-border) !important;
+}
