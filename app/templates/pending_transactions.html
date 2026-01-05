@@ -195,10 +195,27 @@
                                 <small class="text-muted d-block">{{ group.latest_timestamp.strftime('%b %d') }}</small>
                                 <span class="badge bg-success rounded-pill mb-2">Completed</span>
                                 <br>
-                                <button class="btn btn-xs btn-outline-info rounded-pill py-0" style="font-size: 0.7rem;"
-                                    onclick="event.preventDefault(); alert('Redirecting to Blockchain Explorer...\n\nCertificate Hash: 0x{{ txn.transaction_id }}...ad4f');">
-                                    <i class="fa-solid fa-certificate"></i> Cert
-                                </button>
+                                {% set cert_found = namespace(value=None) %}
+                                {% for c in group.learner.certificates %}
+                                {% if c.skill_id == group.skill.skill_id %}
+                                {% set cert_found.value = c %}
+                                {% endif %}
+                                {% endfor %}
+
+                                {% if cert_found.value %}
+                                {% if 'local_cert_' in cert_found.value.ipfs_url %}
+                                <a href="{{ url_for('booking.view_certificate_local', cert_id=cert_found.value.certificate_id) }}"
+                                    class="btn btn-xs btn-outline-warning rounded-pill py-0" style="font-size: 0.7rem;">
+                                    <i class="fa-solid fa-certificate"></i> View Cert
+                                </a>
+                                {% else %}
+                                <a href="https://ipfs.io/ipfs/{{ cert_found.value.ipfs_url|replace('ipfs://', '') }}"
+                                    target="_blank" class="btn btn-xs btn-outline-info rounded-pill py-0"
+                                    style="font-size: 0.7rem;">
+                                    <i class="fa-solid fa-certificate"></i> IPFS Cert
+                                </a>
+                                {% endif %}
+                                {% endif %}
                             </div>
                         </div>
                     </a>

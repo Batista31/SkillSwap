@@ -343,22 +343,78 @@ def issue_certificate(txn_id):
         return redirect(url_for('booking.view_transaction', txn_id=txn_id))
         
     # Create Certificate
+    # Create Certificate
     from app.models import Certificate
     from datetime import datetime
-    import uuid
+    import sys
+    import os
     
-    # Check if cert already exists for this pair/skill? 
-    # For now, just issue one.
+    # Ensure blockchain module is importable
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
     
-    cert = Certificate(
-        user_id=txn.learner_id,
-        skill_id=txn.skill_taught,
-        blockchain_hash=f"0x{uuid.uuid4().hex}",
-        ipfs_url=f"ipfs://{uuid.uuid4().hex}",
-        issued_date=datetime.utcnow()
-    )
-    db.session.add(cert)
-    db.session.commit()
+    try:
+        from blockchain.certchain import issue_certificate_on_chain
+    except ImportError as e:
+        flash(f"System Error: Blockchain module missing. {str(e)}", 'error')
+        return redirect(url_for('booking.view_transaction', txn_id=txn_id))
     
-    flash("Course Completed! Certificate Issued to Student.")
+    learner = txn.learner
+    if not learner.wallet_address:
+         flash("Learner must link a Wallet Address to receive a certificate.", 'error')
+         return redirect(url_for('booking.view_transaction', txn_id=txn_id))
+         
+    # Mock IPFS: Use a hardcoded valid hash for demonstration properties
+    # This hash points to a generic "Certificate of Completion" image or similar on IPFS if available, 
+    # or we can use a placeholder. For now, we will use a hash that definitely works (e.g. IPFS logo or empty file)
+    # just to prove the link works. 
+    # But better: let's generate a "local" URL logic in the template.
+    
+    # For this specific fix to make the link "work" (not 500), we'll use a widely compatible hash.
+    # checking... let's use a known hash or just keep the fake one but handle the VIEW in template differently.
+    
+    # Actually, the user's screenshot shows they clicked the link and got a 500.
+    # The URL in the screenshot is `ipfs.io/ipfs/ipfs://...` which is invalid!
+    # The template is doing `https://ipfs.io/ipfs/{{ cert.ipfs_url|replace('ipfs://', '') }}`.
+    # If my python code sets `ipfs_url = "ipfs://..."`, the template results in `ipfs.io/ipfs/...`.
+    # The previous code set `ipfs_hash_str = f"ipfs://{skill_name...}"`.
+    # The REPLACE filter in template removes `ipfs://`.
+    # So the result is `https://ipfs.io/ipfs/Graphic_Design_Certificate_1`.
+    # That path does NOT exist on the public gateway, hence the error (or similar).
+    
+    # FIX: We should not pretend to have an IPFS link if we didn't upload anything.
+    # But to satisfy the user, let's mock it by pointing to a local route that RENDERS a certificate.
+    
+    ipfs_hash_str = f"local_cert_{txn.transaction_id}" # distinctive maker
+    
+    try:
+        # Call Blockchain (We still send a dummy hash string to chain, that's fine, it's just a string)
+        # Note: Blockchain doesn't care if the hash is real.
+        tx_hash = issue_certificate_on_chain(learner.wallet_address, ipfs_hash_str)
+        
+        # Save to DB
+        cert = Certificate(
+            user_id=txn.learner_id,
+            skill_id=txn.skill_taught,
+            blockchain_hash=tx_hash,
+            ipfs_url=ipfs_hash_str, 
+            issued_date=datetime.utcnow()
+        )
+        db.session.add(cert)
+        
+        # Ensure transaction is marked completed if a certificate is issued
+        txn.status = 'completed'
+        
+        db.session.commit()
+        
+        flash(f"Certificate Issued Successfully! TX: {tx_hash[:10]}...", 'success')
+        
+    except Exception as e:
+        flash(f"Blockchain Transaction Failed: {str(e)}", 'error')
+
     return redirect(url_for('booking.view_transaction', txn_id=txn_id))
+
+@bp.route('/certificate/<int:cert_id>')
+def view_certificate_local(cert_id):
+    from app.models import Certificate
+    cert = Certificate.query.get_or_404(cert_id)
+    return render_template('certificate_view.html', cert=cert)

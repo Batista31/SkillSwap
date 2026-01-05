@@ -17,6 +17,15 @@
                 <div class="col-md-6">
                     <p><strong class="text-white"><i class="fa-solid fa-envelope me-2 text-info"></i>Email:</strong> {{
                         user.email }}</p>
+                    {% if user.wallet_address %}
+                    <p class="text-truncate" title="{{ user.wallet_address }}">
+                        <strong class="text-white"><i class="fa-solid fa-wallet me-2 text-warning"></i>Wallet:</strong>
+                        <span class="text-muted">{{ user.wallet_address[:8] }}...{{ user.wallet_address[-6:] }}</span>
+                    </p>
+                    {% else %}
+                    <p><strong class="text-white"><i class="fa-solid fa-wallet me-2 text-secondary"></i>Wallet:</strong>
+                        <span class="text-danger small">Not Linked</span></p>
+                    {% endif %}
                     <p><strong class="text-white"><i
                                 class="fa-solid fa-location-dot me-2 text-info"></i>Location:</strong> {{ user.location
                         or 'Not specified' }}</p>
@@ -74,6 +83,36 @@
                 </li>
                 {% else %}
                 <li class="list-group-item bg-transparent text-muted">No skills offered yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Certificates -->
+        <div class="card p-4 mb-4">
+            <h4 class="mb-3 text-white"><i class="fa-solid fa-certificate me-2 text-info"></i>Certificates</h4>
+            <ul class="list-group list-group-flush bg-transparent">
+                {% for cert in user.certificates %}
+                <li class="list-group-item bg-transparent text-white border-secondary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong class="text-info">{{ cert.skill.name }}</strong>
+                            <div class="small text-muted">Issued: {{ cert.issued_date.strftime('%Y-%m-%d') }}</div>
+                        </div>
+                        {% if 'local_cert_' in cert.ipfs_url %}
+                        <a href="{{ url_for('booking.view_certificate_local', cert_id=cert.certificate_id) }}"
+                            target="_blank" class="btn btn-sm btn-outline-success">
+                            <i class="fa-solid fa-eye me-1"></i> View Certificate
+                        </a>
+                        {% elif cert.ipfs_url %}
+                        <a href="https://ipfs.io/ipfs/{{ cert.ipfs_url|replace('ipfs://', '') }}" target="_blank"
+                            class="btn btn-sm btn-outline-light">
+                            <i class="fa-solid fa-file-contract me-1"></i> View on IPFS
+                        </a>
+                        {% endif %}
+                    </div>
+                </li>
+                {% else %}
+                <li class="list-group-item bg-transparent text-muted">No certificates earned yet.</li>
                 {% endfor %}
             </ul>
         </div>

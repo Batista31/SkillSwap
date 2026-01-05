@@ -19,6 +19,7 @@ class User(db.Model, UserMixin):
     # Relationships
     skills_offered = db.relationship('UserSkillsOffered', backref='user', lazy=True)
     skills_desired = db.relationship('UserSkillsDesired', backref='user', lazy=True)
+    certificates = db.relationship('Certificate', backref='user', lazy=True)
 
     @property
     def credit_balance(self):
@@ -110,6 +111,8 @@ class Certificate(db.Model):
     blockchain_hash = db.Column(db.String(255), nullable=False)
     ipfs_url = db.Column(db.String(255))
     issued_date = db.Column(db.TIMESTAMP, default=datetime.utcnow)
+    
+    skill = db.relationship('Skill')
 
 class CreditLedger(db.Model):
     __tablename__ = 'credit_ledger'

@@ -4,11 +4,22 @@ from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash
 import random
 
+from sqlalchemy import text
+
 def populate():
     with app.app_context():
         # Clear existing data
-        db.drop_all()
-        db.create_all()
+        with db.engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                connection.execute(text('SET FOREIGN_KEY_CHECKS = 0'))
+                db.metadata.drop_all(bind=connection)
+                connection.execute(text('SET FOREIGN_KEY_CHECKS = 1'))
+                db.metadata.create_all(bind=connection)
+                transaction.commit()
+            except:
+                transaction.rollback()
+                raise
         
         print("Creating Skills...")
         skills_data = [
@@ -155,7 +166,7 @@ def populate():
             skill_learned=get_skill('Graphic Design').skill_id,
             status='scheduled',
             timestamp=datetime.utcnow() - timedelta(days=1),
-            scheduled_time=datetime.utcnow() + timedelta(days=2),
+            scheduled_start=datetime.utcnow() + timedelta(days=2),
             duration_hours=1.5
         )
         db.session.add(txn_sched)

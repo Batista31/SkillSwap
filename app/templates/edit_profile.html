@@ -7,7 +7,8 @@
             <form method="POST">
                 <div class="mb-3">
                     <label class="form-label">Display Name</label>
-                    <input type="text" name="display_name" value="{{ current_user.display_name }}" class="form-control" required>
+                    <input type="text" name="display_name" value="{{ current_user.display_name }}" class="form-control"
+                        required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Bio</label>
@@ -20,6 +21,12 @@
                 <div class="mb-3">
                     <label class="form-label">Languages</label>
                     <input type="text" name="languages" value="{{ current_user.languages }}" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Wallet Address (Ethereum/Ganache)</label>
+                    <input type="text" name="wallet_address" value="{{ current_user.wallet_address or '' }}"
+                        class="form-control" placeholder="0x...">
+                    <small class="text-muted">Required to receive certificates.</small>
                 </div>
                 <button type="submit" class="btn btn-primary">Save Changes</button>
                 <a href="{{ url_for('profile.view') }}" class="btn btn-secondary ms-2">Cancel</a>

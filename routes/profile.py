@@ -24,6 +24,7 @@ def edit():
         current_user.bio = request.form['bio']
         current_user.location = request.form['location']
         current_user.languages = request.form['languages']
+        current_user.wallet_address = request.form['wallet_address']
         db.session.commit()
         return redirect(url_for('profile.view'))
     
