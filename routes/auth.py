@@ -65,19 +65,20 @@ def logout():
 @bp.route('/google')
 def google_login():
     from app import oauth
-    redirect_uri = url_for('auth.google_authorise', _external=True)
+    redirect_uri = url_for('auth.google_callback', _external=True)
     return oauth.google.authorize_redirect(redirect_uri)
 
-@bp.route('/google/authorise')
-def google_authorise():
+@bp.route('/google/callback')
+def google_callback():
     from app import oauth
     token = oauth.google.authorize_access_token()
     resp = oauth.google.get('userinfo')
     user_info = resp.json()
     
     email = user_info['email']
-    name = user_info['name']
-    
+    name = user_info.get('name', email.split('@')[0])
+    print("OAuth user logged in:", email)
+
     # Trust the email from Google
     user = User.query.filter_by(email=email).first()
     if not user:

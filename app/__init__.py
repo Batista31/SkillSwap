@@ -7,7 +7,12 @@ import os
 from dotenv import load_dotenv
 from authlib.integrations.flask_client import OAuth
 
-load_dotenv()
+import os
+from dotenv import load_dotenv
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+load_dotenv(os.path.join(BASE_DIR, '.env'))
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'default-secret-key')
@@ -54,6 +59,11 @@ app.register_blueprint(admin.bp)
 def load_user(user_id):
     from app.models import User
     return User.query.get(int(user_id))
+
+@app.route('/_mongo_test')
+def mongo_test():
+    mongo_db.test.insert_one({"status": "ok"})
+    return "Mongo OK"
 
 @app.route('/')
 def index():
