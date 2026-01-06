@@ -45,6 +45,43 @@
         </div>
     </div>
 
+    <!-- Admin Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <a href="{{ url_for('admin.manage_users') }}" class="text-decoration-none">
+                <div class="card p-4 border-0 shadow-lg bg-dark h-100 hover-card">
+                    <div class="card-body text-center">
+                        <i class="fa-solid fa-users-gear fa-3x text-info mb-3"></i>
+                        <h4 class="text-white">Manage Users</h4>
+                        <p class="text-secondary">View, promote, or delete users.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('admin.manage_transactions') }}" class="text-decoration-none">
+                <div class="card p-4 border-0 shadow-lg bg-dark h-100 hover-card">
+                    <div class="card-body text-center">
+                        <i class="fa-solid fa-file-invoice fa-3x text-warning mb-3"></i>
+                        <h4 class="text-white">Manage Transactions</h4>
+                        <p class="text-secondary">View and cancel journeys.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('admin.view_database') }}" class="text-decoration-none">
+                <div class="card p-4 border-0 shadow-lg bg-dark h-100 hover-card">
+                    <div class="card-body text-center">
+                        <i class="fa-solid fa-database fa-3x text-success mb-3"></i>
+                        <h4 class="text-white">Database Viewer</h4>
+                        <p class="text-secondary">Inspect SQL tables and Mongo collections.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
     <!-- User Management -->
     <div class="card shadow-lg p-4 border-0 glass-card">
         <h3 class="text-white mb-4"><i class="fa-solid fa-user-shield me-2"></i>Recent Users</h3>

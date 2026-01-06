@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="text-white"><i class="fa-solid fa-file-invoice me-3"></i>Manage Transactions</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow-lg p-4 border-0 glass-card">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="text-secondary">#</th>
+                        <th class="text-secondary">Teacher</th>
+                        <th class="text-secondary">Learner</th>
+                        <th class="text-secondary">Skills</th>
+                        <th class="text-secondary">Status</th>
+                        <th class="text-secondary">Date</th>
+                        <th class="text-secondary">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td>{{ txn.transaction_id }}</td>
+                        <td>{{ txn.teacher.display_name }}</td>
+                        <td>{{ txn.learner.display_name }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ txn.skill_taught_obj.name }}</span>
+                            <i class="fa-solid fa-arrow-right mx-1 text-muted"></i>
+                            <span class="badge bg-success">{{ txn.skill_learned_obj.name }}</span>
+                        </td>
+                        <td>
+                            {% if txn.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif txn.status == 'scheduled' %}
+                            <span class="badge bg-info">Scheduled</span>
+                            {% elif txn.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                            {% elif txn.status == 'cancelled' %}
+                            <span class="badge bg-danger">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ txn.timestamp.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if txn.status in ['pending', 'scheduled'] %}
+                            <a href="{{ url_for('admin.cancel_txn', txn_id=txn.transaction_id) }}"
+                                class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Are you sure you want to cancel this transaction?');">
+                                <i class="fa-solid fa-ban"></i> Cancel
+                            </a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

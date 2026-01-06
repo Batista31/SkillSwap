@@ -27,6 +27,12 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                    <li class="nav-item"><a class="nav-link text-warning fw-bold"
+                            href="{{ url_for('admin.dashboard') }}">
+                            <i class="fa-solid fa-crown"></i> Admin
+                        </a></li>
+                    {% endif %}
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('matching.match') }}">Explore</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('matching.recommendations') }}">Smart
                             Match</a></li>

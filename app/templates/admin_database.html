@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="text-white"><i class="fa-solid fa-database me-3"></i>Database Inspector</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light">Back to Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- MySQL Tables -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 border-0 glass-card h-100">
+                <h3 class="text-info mb-4"><i class="fa-solid fa-table me-2"></i>MySQL Tables</h3>
+                <div class="list-group list-group-flush">
+                    {% for table in sql_tables %}
+                    <a href="{{ url_for('admin.view_sql_table', table_name=table) }}"
+                        class="list-group-item list-group-item-action bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                        {{ table }}
+                        <i class="fa-solid fa-chevron-right text-muted"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- MongoDB Collections -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 border-0 glass-card h-100">
+                <h3 class="text-success mb-4"><i class="fa-brands fa-envira me-2"></i>MongoDB Collections</h3>
+                <div class="list-group list-group-flush">
+                    {% for col in mongo_collections %}
+                    <a href="{{ url_for('admin.view_mongo_collection', collection_name=col) }}"
+                        class="list-group-item list-group-item-action bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                        {{ col }}
+                        <i class="fa-solid fa-chevron-right text-muted"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
